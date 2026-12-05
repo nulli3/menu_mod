@@ -1,4 +1,4 @@
-# MenuMod for Cyberpunk 2077
+# MenuMod 2.0 for Cyberpunk 2077
 
 Small mod menu for Cyberpunk 2077. Contributions are welcome.
 

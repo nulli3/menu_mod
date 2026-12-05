@@ -1,63 +1,51 @@
 require 'features';
+require 'ui/value_editor';
 
-local pointsTypes;
-
-local feature = NewFeature("progress", "Proficiencies");
+local feature = NewFeature("proficiencies", "Proficiencies");
 
 feature.description = {
-    "Allows you to manage player's proficiencies."
+    "Sets the levels of your skills (1-60).",
+    "The fields show what you have now: change them, then press 'Apply'.",
+    "'Fill with maximum' puts 60 in every field."
 };
 
 feature.needsEnabling = false;
 
-feature.onInit = function ()
-    pointsTypes = {
-        [1] = {
-            text = "Headhunter",
-            type = gamedataProficiencyType.CoolSkill,
-            val = 1
-        },
-        [2] = {
-            text = "Netrunner",
-            type = gamedataProficiencyType.IntelligenceSkill,
-            val = 1
-        },
-        [3] = {
-            text = "Shinobi",
-            type = gamedataProficiencyType.ReflexesSkill,
-            val = 1
-        },
-        [4] = {
-            text = "Solo",
-            type = gamedataProficiencyType.StrengthSkill,
-            val = 1
-        },
-        [5] = {
-            text = "Engineer",
-            type = gamedataProficiencyType.TechnicalAbilitySkill,
-            val = 1
-        }
+---@return PlayerDevelopmentData
+local function GetDevelopmentData()
+    local player = Game.GetPlayer();
+
+    return PlayerDevelopmentSystem.GetInstance(player):GetDevelopmentData(player);
+end
+
+---@param label string
+---@param type gamedataProficiencyType
+---@return EditedValue
+local function NewSkill(label, type)
+    return {
+        label = label,
+        min = 1,
+        max = 60,
+        read = function () return GetDevelopmentData():GetProficiencyLevel(type) end,
+        write = function (value) GetDevelopmentData():SetLevel(type, value, telemetryLevelGainReason.Ignore) end
     };
 end
 
+local drawEditor = NewValueEditor(function ()
+    return {
+        NewSkill("Headhunter", gamedataProficiencyType.CoolSkill),
+        NewSkill("Netrunner", gamedataProficiencyType.IntelligenceSkill),
+        NewSkill("Shinobi", gamedataProficiencyType.ReflexesSkill),
+        NewSkill("Solo", gamedataProficiencyType.StrengthSkill),
+        NewSkill("Engineer", gamedataProficiencyType.TechnicalAbilitySkill)
+    };
+end, true);
+
 feature.onDraw = function ()
-    for i, pointDescriptor in ipairs(pointsTypes) do
-        if ImGui.Button("Set##" .. i) then
-            local player = Game.GetPlayer();
+    local applied = drawEditor();
 
-            local developmentData = PlayerDevelopmentSystem.GetInstance(player):GetDevelopmentData(player);
-            developmentData:SetLevel(pointDescriptor.type, pointDescriptor.val, telemetryLevelGainReason.Ignore);
-
-            ShowNotification(CreateNotification(feature.name, string.format("Set %s to %i", pointDescriptor.text, pointDescriptor.val)));
-        end
-
-        ImGui.SameLine();
-
-        local value, changed = ImGui.SliderInt(pointDescriptor.text, pointDescriptor.val, 1, 60);
-
-        if changed then
-            pointDescriptor.val = value;
-        end
+    if #applied > 0 then
+        ShowNotification(CreateNotification(feature.name, DescribeAppliedValues(applied)));
     end
 end
 

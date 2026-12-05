@@ -1,26 +1,33 @@
 require 'features';
-
-local updateTime = 0.5;
-local lastUpdateTime = 0;
+require 'utils/stat_pools';
+require 'utils/player_modifiers';
 
 local feature = NewFeature("infinitestamina", "Infinite stamina");
 
+feature.group = "Survival";
+
 feature.description = {
-    "Gotta go fast!"
+    "Stamina is not spent and stays full, whatever you do."
 };
 
 feature.needsEnabling = true;
 
--- Haven't found the better way yet, too lazy tbh
-feature.onUpdate = function ()
-    if (os.clock() - lastUpdateTime) <= updateTime then
-        return;
-    end
+-- The game has a stat for this: its own scripts do not take stamina away while it is there
+local addModifiers, removeModifiers = NewPlayerStatModifiers(function ()
+    return {
+        gameRPGManager.CreateStatModifier(gamedataStatType.CanIgnoreStamina, gameStatModifierType.Additive, 1)
+    };
+end);
 
-    lastUpdateTime = os.clock();
-
-    local player = Game.GetPlayer();
-    Game.GetStatPoolsSystem():RequestChangingStatPoolValue(player:GetEntityID(), gamedataStatPoolType.Stamina, 1000, player, false, false);
+feature.onEnable = function ()
+    addModifiers();
 end
+
+feature.onDisable = function ()
+    removeModifiers();
+end
+
+-- Not everything asks the stat above before spending stamina
+feature.onUpdate = NewStatPoolRefill({ "Stamina" });
 
 RegisterFeature("Player", feature);

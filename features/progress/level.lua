@@ -1,39 +1,48 @@
 require 'features';
+require 'ui/value_editor';
 
-local currentLevel = 1;
-local currentStreetCred = 1;
-
-local feature = NewFeature("progress", "Level");
+local feature = NewFeature("level", "Level");
 
 feature.description = {
-    "Allows you to manage player's levels."
+    "Sets player level (1-60) and street cred (1-50).",
+    "The fields show what you have now: change them, then press 'Apply'.",
+    "A number can be typed in or changed with '-' and '+' buttons."
 };
 
 feature.needsEnabling = false;
 
+---@param type gamedataProficiencyType
+---@return integer level
+local function GetLevel(type)
+    local player = Game.GetPlayer();
+
+    return PlayerDevelopmentSystem.GetInstance(player):GetDevelopmentData(player):GetProficiencyLevel(type);
+end
+
+local drawEditor = NewValueEditor(function ()
+    return {
+        {
+            label = "Player level",
+            min = 1,
+            max = 60,
+            read = function () return GetLevel(gamedataProficiencyType.Level) end,
+            write = function (value) Game.SetLevel("Level", value, 1) end
+        },
+        {
+            label = "Street cred",
+            min = 1,
+            max = 50,
+            read = function () return GetLevel(gamedataProficiencyType.StreetCred) end,
+            write = function (value) Game.SetLevel("StreetCred", value, 1) end
+        }
+    };
+end, true);
+
 feature.onDraw = function ()
-    local value, changed = ImGui.SliderInt("Player level", currentLevel, 1, 60);
+    local applied = drawEditor();
 
-    if changed then
-        currentLevel = value;
-    end
-
-    local value, changed = ImGui.SliderInt("Street cred", currentStreetCred, 1, 50);
-
-    if changed then
-        currentStreetCred = value;
-    end
-
-    if ImGui.Button("Set player level") then
-        Game.SetLevel("Level", currentLevel, 1);
-        ShowNotification(CreateNotification(feature.name, string.format("Player's level set to %i", currentLevel)));
-    end
-
-    ImGui.SameLine();
-
-    if ImGui.Button("Set street cred") then
-        Game.SetLevel("StreetCred", currentStreetCred, 1);
-        ShowNotification(CreateNotification(feature.name, string.format("Player's street cred set to %i", currentStreetCred)));
+    if #applied > 0 then
+        ShowNotification(CreateNotification(feature.name, DescribeAppliedValues(applied)));
     end
 end
 

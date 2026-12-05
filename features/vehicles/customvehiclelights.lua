@@ -1,16 +1,22 @@
 require 'features'
 require 'settings'
+require 'utils/interval'
+require 'utils/vehicle'
 
 local feature = NewFeature("customvehiclelights", "Custom vehicle lights")
 
+feature.group = "Lights";
+
 feature.description = {
-    "Even fancier??"
+    "Gives the lights of the vehicle you are in a colour of your choice:",
+    "turn it on, then click the colour box which shows up under the switch.",
+    "It has no effect while 'Rainbow vehicle lights' is on."
 }
 
 feature.needsEnabling = true;
 
-local updateTime = 1;
-local lastUpdateTime = 0;
+local isUpdateNeeded = NewInterval(1);
+local getController, restoreVehicles = NewVehicleTracker();
 
 local r = 255;
 local g = 255;
@@ -25,16 +31,13 @@ feature.onInit = function ()
 end
 
 feature.onUpdate = function ()
-    if (os.clock() - lastUpdateTime) <= updateTime then
+    if not isUpdateNeeded() then
         return;
     end
 
-    lastUpdateTime = os.clock();
+    local controller = getController();
 
-    ---@type VehicleObject
-    local vehicle = Game.GetPlayer():GetMountedVehicle();
-
-    if not vehicle then
+    if not controller then
         return;
     end
 
@@ -44,15 +47,13 @@ feature.onUpdate = function ()
     color.Blue = math.floor(b);
     color.Alpha = math.floor(a);
 
-    if vehicle.vehicleComponent and vehicle.vehicleComponent.vehicleController then
-        vehicle.vehicleComponent.vehicleController:SetLightColor(vehicleELightType.Default, color, 0);
-    end
+    controller:SetLightColor(vehicleELightType.Default, color, 0);
 end
 
 feature.onDraw = function ()
     if not feature.enabled then return end;
 
-    local floats, changed = ImGui.ColorEdit4("<- Click here", {r/255, g/255, b/255, a/255});
+    local floats, changed = ImGui.ColorEdit4("Colour",{r/255, g/255, b/255, a/255});
 
     if changed then
         r = floats[1] * 255;
@@ -68,12 +69,9 @@ feature.onDraw = function ()
 end
 
 feature.onDisable = function()
-    ---@type VehicleObject
-    local vehicle = Game.GetPlayer():GetMountedVehicle();
-
-    if vehicle.vehicleComponent and vehicle.vehicleComponent.vehicleController then
-        vehicle.vehicleComponent.vehicleController:ResetLightColor(vehicleELightType.Default, 0);
-    end
+    restoreVehicles(function (controller)
+        controller:ResetLightColor(vehicleELightType.Default, 0);
+    end);
 end
 
 RegisterFeature("Vehicles", feature)

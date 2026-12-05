@@ -1,44 +1,74 @@
-MENUMOD - 1.0.0
-A cheat mode with many features. Economy, player, movement, progress and vehicle hacks.
+MENUMOD - 2.0
+A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, economy and progress hacks, time and weather controls, a gravity gun and a spawn menu.
 
 :: REQUIREMENTS ::
 • Cyber Engine Tweaks
+• redscript
+• RED4ext
 
 :: FEATURES::
 
-Economy
-• God Vendor (Vendor with many items)
-• Money (Add, remove money)
-• Vehicles (Unlock vehicles)
-
-Misc
-• Enable Johnny UI
-
-Movement
-• NoClip/Fly
-
 Player
 • Invulnerability
-• Infinite ammo / No reload
-• Infinite hotbar items / cyberware
-• Infinite oxygen
-• Infinite RAM
+• No stun
 • Infinite stamina
+• Infinite oxygen
+• NoClip/Fly
+• Infinite RAM
+• Infinite hotbar items / cyberware
+• Max cyberware capacity
+• No netrunning reveal
+• Invisible to the enemies
 • Never wanted
-• No spread/recoil
 • Wanted level (Set/clear wanted level)
 
-Progress
-• Level (Set player level/street cred)
-• Development points (Set attributes)
-• Proficiencies (Set player's proficiencies)
+Weapons
+• Infinite ammo / No reload
+• No spread/recoil
+• Rapid fire
+• Damage multiplier
+
+Aimbot
+• Aimbot (Head or chest, while aiming, on a key or always)
+• Aim assist for mouse (The one the game keeps for gamepads)
 
 Vehicles
+• Infinite vehicle ammo
 • Infinite vehicle rockets
+• Invulnerable vehicles
 • Instant vehicle enter/exit
 • Instant vehicle summon
 • Vehicle repair
-• Invulnerable vehicles
+• Rainbow / custom vehicle lights, lights brightness
+• Garage (Unlock vehicles)
+
+Visuals
+• Chams (People glow through the walls)
+• Boxes (ESP boxes with name, health, weapon and distance)
+• Johnny UI
+• Debug view (Wireframe and overdraw views of the engine)
+
+Economy
+• Money (Add, remove money)
+• Item shop (Every item of the game)
+
+Progress
+• Level (Set player level/street cred)
+• Development points (Set attribute, perk and relic points)
+• Proficiencies (Set player's proficiencies)
+
+World
+• Time (Set the time of day)
+• Freeze time
+• Weather (Pick any weather of the game)
+• Freeze weather
+• Wind (Strength and direction)
+• Fog (Density, colour and distances)
+• Colours (Saturation, contrast and brightness)
+
+Sandbox
+• Gravity gun (With a gun in hand: grab, carry, turn, freeze and throw vehicles, loose objects and spawned props)
+• Spawn menu (Own screen on a key: vehicles, NPCs and props in a tree, with search; click one to spawn it where you look)
 
 ::  CREDITS ::
 ♦ My sanity

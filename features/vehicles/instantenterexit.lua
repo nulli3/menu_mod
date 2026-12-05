@@ -2,8 +2,11 @@ require 'features';
 
 local feature = NewFeature("vehicleinstantenterexit", "Instant vehicle enter");
 
+feature.group = "Driving";
+
 feature.description = {
-    "Feels like I ran out of the jokes"
+    "Skips the wait when you get in a vehicle: you can drive off right away.",
+    "Getting out starts without a delay too."
 };
 
 feature.needsEnabling = true;

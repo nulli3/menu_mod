@@ -1,26 +1,44 @@
 require 'features';
-
-local updateTime = 5;
-local lastUpdateTime = 0;
+require 'utils/stat_pools';
+require 'utils/player_modifiers';
 
 local feature = NewFeature("infiniteoxy", "Infinite oxygen");
 
+feature.group = "Survival";
+
 feature.description = {
-    "They say we come from the ocean. Why can't we breathe underneath the water then?"
+    "Oxygen is not spent underwater, so you can stay there for as long as you like."
 };
 
 feature.needsEnabling = true;
 
--- Haven't found the better way yet, too lazy tbh
-feature.onUpdate = function ()
-    if (os.clock() - lastUpdateTime) <= updateTime then
-        return;
-    end
+-- The game has a stat for this: with it oxygen is not spent underwater
+local addModifiers, removeModifiers = NewPlayerStatModifiers(function ()
+    return {
+        gameRPGManager.CreateStatModifier(gamedataStatType.CanBreatheUnderwater, gameStatModifierType.Additive, 1)
+    };
+end);
 
-    lastUpdateTime = os.clock();
-
+---The game decides if oxygen should be spent only when player goes underwater or comes back
+local function ReevaluateOxygenConsumption()
     local player = Game.GetPlayer();
-    Game.GetStatPoolsSystem():RequestChangingStatPoolValue(player:GetEntityID(), gamedataStatPoolType.Oxygen, 100, player, false, false);
+
+    if player then
+        ScriptedPuppet.ReevaluateOxygenConsumption(player);
+    end
 end
+
+feature.onEnable = function ()
+    addModifiers();
+    ReevaluateOxygenConsumption();
+end
+
+feature.onDisable = function ()
+    removeModifiers();
+    ReevaluateOxygenConsumption();
+end
+
+-- Just in case something else takes oxygen away
+feature.onUpdate = NewStatPoolRefill({ "Oxygen" });
 
 RegisterFeature("Player", feature);

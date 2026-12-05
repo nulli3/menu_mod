@@ -1,43 +1,50 @@
 require 'features';
-
-local updateTime = 1;
-local lastUpdateTime = 0;
+require 'utils/stat_pools';
 
 local feature = NewFeature("infinitehotbar", "Infinite hotbar items / cyberware");
 
-feature.description = {
-    "Now that's a lot of fun!"
-};
+feature.group = "Cyberware and items";
 
----@type table<number, gamedataStatPoolType>
-local statTypes = nil;
+feature.description = {
+    "Charges of the quick-use items never run out: they are refilled right after they are spent.",
+    "Covers healing items, grenades, optical camo, projectile launch system",
+    "and Behavioral Imprint-synced Faceplate.",
+    "The optical camo lasts as long as it does, and it is ready again when it is over."
+};
 
 feature.needsEnabling = true;
 
-feature.onInit = function ()
-    statTypes = {
-        gamedataStatPoolType.HealingItemsCharges,
-        gamedataStatPoolType.OpticalCamoCharges,
-        gamedataStatPoolType.ProjectileLauncherCharges,
-        gamedataStatPoolType.CWMaskCharges,
-        gamedataStatPoolType.GrenadesCharges
-    };
-end
+---Tags of the status effects the player has while the optical camo is on. The game drains the charges of the camo
+---itself for as long as one of these is there (see PlayerPuppet.OnStatusEffectApplied of its scripts): this is how
+---it counts the time the camo has left.
+local camoTags = { "CamoActiveOnPlayer", "OpticalCamoSlideCoolPerk", "OpticalCamoGrapple" };
 
--- Haven't found the better way yet, too lazy tbh
-feature.onUpdate = function ()
-    if (os.clock() - lastUpdateTime) <= updateTime then
-        return;
+---The charges of a camo which is on are not refilled. Every refill tells the game that the camo is ready again
+---(OpticalCamoChargeStatListener.OnStatPoolMaxValueReached), and it plays the sound of that: it would do so on every
+---frame of the camo. The camo which comes of a perk would also never end: it lasts until its charges are out.
+---@param player PlayerPuppet
+---@param statPoolName string
+---@return boolean
+local function IsInUse(player, statPoolName)
+    if statPoolName ~= "OpticalCamoCharges" then
+        return false;
     end
 
-    lastUpdateTime = os.clock();
-
-    local player = Game.GetPlayer();
-    local entityId = player:GetEntityID();
-
-    for _, statPoolType in pairs(statTypes) do
-        Game.GetStatPoolsSystem():RequestChangingStatPoolValue(entityId, statPoolType, 100, player, false, false);
+    for _, tag in ipairs(camoTags) do
+        if StatusEffectSystem.ObjectHasStatusEffectWithTag(player, tag) then
+            return true;
+        end
     end
+
+    return false;
 end
+
+feature.onUpdate = NewStatPoolRefill({
+    "HealingItemsCharges",
+    "OpticalCamoCharges",
+    "ProjectileLauncherCharges",
+    "CWMaskCharges",
+    "GrenadesCharges"
+}, IsInUse);
 
 RegisterFeature("Player", feature);

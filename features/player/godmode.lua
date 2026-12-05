@@ -2,9 +2,10 @@ require 'features';
 
 local feature = NewFeature("godmode", "Invulnerability");
 
+feature.group = "Survival";
+
 feature.description = {
-    "Ever wanted to never put attributes in Body? This feature is for you.",
-    "Jokes aside - this feature denies all incoming player damage."
+    "Hits which land on you deal no damage."
 };
 
 feature.needsEnabling = true;

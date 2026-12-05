@@ -1,26 +1,17 @@
 require 'features';
-
-local updateTime = 0.5;
-local lastUpdateTime = 0;
+require 'utils/stat_pools';
 
 local feature = NewFeature("infiniteram", "Infinite RAM");
 
+feature.group = "Cyberware and items";
+
 feature.description = {
-    "Militech Canto Mk.6 gon' be happy."
+    "RAM is refilled right after it is spent, so quickhacks can be uploaded one after another.",
+    "A quickhack still has to fit in your maximum RAM."
 };
 
 feature.needsEnabling = true;
 
--- Haven't found the better way yet, too lazy tbh
-feature.onUpdate = function ()
-    if (os.clock() - lastUpdateTime) <= updateTime then
-        return;
-    end
-
-    lastUpdateTime = os.clock();
-
-    local player = Game.GetPlayer();
-    Game.GetStatPoolsSystem():RequestChangingStatPoolValue(player:GetEntityID(), gamedataStatPoolType.Memory, 1000, player, false, false);
-end
+feature.onUpdate = NewStatPoolRefill({ "Memory" });
 
 RegisterFeature("Player", feature);

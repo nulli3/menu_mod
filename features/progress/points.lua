@@ -1,64 +1,51 @@
 require 'features';
+require 'ui/value_editor';
 
-local pointsTypes;
-
-local feature = NewFeature("progress", "Development points");
+local feature = NewFeature("developmentpoints", "Development points");
 
 feature.description = {
-    "Allows you to manage player's development points."
+    "Sets how many unspent attribute, perk and Relic points you have.",
+    "The fields show what you have now: change them, then press 'Apply'.",
+    "Points you have spent already stay where they are."
 };
 
 feature.needsEnabling = false;
 
-feature.onInit = function ()
-    pointsTypes = {
-        [1] = {
-            text = "Attribute points",
-            type = gamedataDevelopmentPointType.Attribute,
-            val = 1
-        },
-        [2] = {
-            text = "Perk points",
-            type = gamedataDevelopmentPointType.Primary,
-            val = 1
-        },
-        [3] = {
-            text = "Relic points",
-            type = gamedataDevelopmentPointType.Espionage,
-            val = 1
-        }
+---@return PlayerDevelopmentData
+local function GetDevelopmentData()
+    local player = Game.GetPlayer();
+
+    return PlayerDevelopmentSystem.GetInstance(player):GetDevelopmentData(player);
+end
+
+---@param label string
+---@param type gamedataDevelopmentPointType
+---@return EditedValue
+local function NewPoints(label, type)
+    return {
+        label = label,
+        min = 0,
+        max = 999,
+        read = function () return GetDevelopmentData():GetDevPoints(type) end,
+        -- Points are added or taken away, the game has no good way to set them:
+        -- the one it has forgets the points which were spent
+        write = function (value, current) GetDevelopmentData():AddDevelopmentPoints(value - current, type) end
     };
 end
 
+local drawEditor = NewValueEditor(function ()
+    return {
+        NewPoints("Attribute points", gamedataDevelopmentPointType.Attribute),
+        NewPoints("Perk points", gamedataDevelopmentPointType.Primary),
+        NewPoints("Relic points", gamedataDevelopmentPointType.Espionage)
+    };
+end);
+
 feature.onDraw = function ()
-    for i, pointDescriptor in ipairs(pointsTypes) do
-        if ImGui.Button("+##" .. i) then
-            local player = Game.GetPlayer();
+    local applied = drawEditor();
 
-            local developmentData = PlayerDevelopmentSystem.GetInstance(player):GetDevelopmentData(player);
-            developmentData:AddDevelopmentPoints(pointDescriptor.val, pointDescriptor.type);
-
-            ShowNotification(CreateNotification(feature.name, string.format("Added %i %s", pointDescriptor.val, pointDescriptor.text)));
-        end
-
-        ImGui.SameLine();
-
-        if ImGui.Button("-##" .. i) then
-            local player = Game.GetPlayer();
-
-            local developmentData = PlayerDevelopmentSystem.GetInstance(player):GetDevelopmentData(player);
-            developmentData:SpendDevelopmentPoint(pointDescriptor.type, pointDescriptor.val);
-
-            ShowNotification(CreateNotification(feature.name, string.format("Removed %i %s", pointDescriptor.val, pointDescriptor.text)));
-        end
-
-        ImGui.SameLine();
-
-        local value, changed = ImGui.SliderInt(pointDescriptor.text, pointDescriptor.val, 1, 1000);
-
-        if changed then
-            pointDescriptor.val = value;
-        end
+    if #applied > 0 then
+        ShowNotification(CreateNotification(feature.name, DescribeAppliedValues(applied)));
     end
 end
 

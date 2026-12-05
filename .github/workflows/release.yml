@@ -1,0 +1,65 @@
+# Builds the mod when a version tag (v2.0, v2.0.1) is pushed, and publishes it as a GitHub release.
+#
+# A manual run from the Actions tab ("Run workflow") on a branch only builds: the installable folder is then
+# among the artifacts of the run.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to create the release
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  release:
+    # The image has what the native library needs: Visual Studio with the C++ tools and CMake
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Tag "v2.0" gives "MenuMod-2.0", a manual run on a branch gives "MenuMod-main"
+      - name: Name the package
+        run: |
+          $name = "MenuMod-" + ($env:GITHUB_REF_NAME -replace '^v', '' -replace '[\\/]', '-')
+          "PACKAGE=$name" >> $env:GITHUB_ENV
+
+      # CMake downloads RED4ext.SDK and builds native\bin\menu_mod.dll
+      - name: Build the native library
+        run: ./native/build.ps1
+
+      # Makes build\ (the installable folder, which has the layout of the game folder) and the zip of it
+      - name: Pack the mod
+        run: ./build.ps1 -Zip "$env:PACKAGE.zip"
+
+      - name: Upload the installable folder
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PACKAGE }}
+          path: build/
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $zip = "$env:PACKAGE.zip"
+
+          # A release the tag already has (the tag was moved, or the run was started again) only gets the new zip
+          gh release view $tag *> $null
+
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $zip --clobber
+          } else {
+            gh release create $tag $zip --title "MenuMod $($tag -replace '^v', '')" --generate-notes --verify-tag
+          }

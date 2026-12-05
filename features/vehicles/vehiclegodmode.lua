@@ -1,20 +1,25 @@
 require 'features';
+require 'utils/vehicle';
+
+---Vehicles which were made invulnerable by this feature.
+---They stay this way after player leaves them, until the feature gets disabled.
+---@type table<number, EntityID>
+local protectedVehicles = {};
 
 local feature = NewFeature("vehiclegodmode", "Invulnerable vehicles");
 
+feature.group = "Driving";
+
 feature.description = {
-    "Not even grenades can ruin your day now!"
+    "Every vehicle you get in becomes invulnerable.",
+    "It stays this way after you leave it, until the feature is turned off or a save is loaded."
 };
 
 feature.needsEnabling = true;
 
-local function EnableGodmode(enable)
-    local player = Game.GetPlayer();
-
-    if not player then return end;
-
-    ---@type VehicleObject
-    local vehicle = player:GetMountedVehicle();
+---Makes the vehicle player is in invulnerable
+local function ProtectPlayerVehicle()
+    local vehicle = GetPlayerVehicle();
 
     if not vehicle then
         return;
@@ -22,20 +27,24 @@ local function EnableGodmode(enable)
 
     local gms = Game.GetGodModeSystem();
     local vId = vehicle:GetEntityID();
-    local godmodeCount = gms:GetGodModeCount(vId, gameGodModeType.Invulnerable);
-    local hasGodmode = godmodeCount > 0;
 
-    if enable then
-        if not hasGodmode then
-            gms:AddGodMode(vId, gameGodModeType.Invulnerable, "");
-        end
-    else
-        if hasGodmode then
-            for _ = 1, godmodeCount, 1 do
-                gms:RemoveGodMode(vId, gameGodModeType.Invulnerable, "");
-            end
-        end
+    -- Vehicle is skipped when it is invulnerable already, be it because of this feature or because of the game itself
+    if gms:GetGodModeCount(vId, gameGodModeType.Invulnerable) > 0 then
+        return;
     end
+
+    gms:AddGodMode(vId, gameGodModeType.Invulnerable, "");
+    table.insert(protectedVehicles, vId);
+end
+
+local function UnprotectVehicles()
+    local gms = Game.GetGodModeSystem();
+
+    for _, vId in ipairs(protectedVehicles) do
+        gms:RemoveGodMode(vId, gameGodModeType.Invulnerable, "");
+    end
+
+    protectedVehicles = {};
 end
 
 feature.onInit = function ()
@@ -45,25 +54,21 @@ feature.onInit = function ()
             return;
         end
 
-        EnableGodmode(true);
+        ProtectPlayerVehicle();
     end);
+end
 
-    ObserveBefore("PlayerPuppet", "OnUnmountingEvent",
-    function ()
-        if not feature.enabled then
-            return;
-        end
-
-        EnableGodmode(false);
-    end);
+-- Vehicles of the previous session are gone
+feature.onSessionStart = function ()
+    protectedVehicles = {};
 end
 
 feature.onEnable = function()
-    EnableGodmode(true);
+    ProtectPlayerVehicle();
 end
 
 feature.onDisable = function ()
-    EnableGodmode(false);
+    UnprotectVehicles();
 end
 
 RegisterFeature("Vehicles", feature);

@@ -1,32 +1,33 @@
 require 'features';
+require 'utils/vehicle';
 
 local feature = NewFeature("vehiclerepair", "Repair");
 
+feature.group = "Driving";
+
 feature.description = {
-    "Not even grenades can ruin your day now!"
+    "Repairs the vehicle you are in at the moment.",
+    "Parts which fell off are not put back."
 };
 
 feature.needsEnabling = false;
 
 local function Repair()
-    ---@type VehicleObject
-    local vehicle = Game.GetPlayer():GetMountedVehicle();
+    local vehicle = GetPlayerVehicle();
 
     if not vehicle then
+        ShowNotification(CreateNotification(feature.name, "You are not in a vehicle."));
         return;
     end
 
     vehicle.vehicleComponent:RepairVehicle();
+    ShowNotification(CreateNotification(feature.name, "The vehicle was repaired."));
 end
 
 feature.onDraw = function ()
     if ImGui.Button("Repair current vehicle") then
         Repair();
     end
-
-    ImGui.SameLine();
-
-    ImGui.Text("(not going to repair parts that fell off)");
 end
 
 RegisterFeature("Vehicles", feature);

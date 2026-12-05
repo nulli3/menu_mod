@@ -1,16 +1,22 @@
 require 'features'
 require 'settings'
+require 'utils/interval'
+require 'utils/vehicle'
 
 local feature = NewFeature("lightsbrightness", "Custom vehicle lights brightness");
 
+feature.group = "Lights";
+
 feature.description = {
-    "Blind everyone with this one simple trick!"
+    "Changes how bright the lights of the vehicle you are in are:",
+    "turn it on, then use the 'Brightness' slider which shows up under the switch.",
+    "Brightness goes back to normal when the feature is turned off."
 }
 
 feature.needsEnabling = true;
 
-local updateTime = 1;
-local lastUpdateTime = 0;
+local isUpdateNeeded = NewInterval(1);
+local getController, restoreVehicles = NewVehicleTracker();
 
 local brightness = 1;
 
@@ -19,21 +25,14 @@ feature.onInit = function ()
 end
 
 feature.onUpdate = function ()
-    if (os.clock() - lastUpdateTime) <= updateTime then
+    if not isUpdateNeeded() then
         return;
     end
 
-    lastUpdateTime = os.clock();
+    local controller = getController();
 
-    ---@type VehicleObject
-    local vehicle = Game.GetPlayer():GetMountedVehicle();
-
-    if not vehicle then
-        return;
-    end
-
-    if vehicle.vehicleComponent and vehicle.vehicleComponent.vehicleController then
-        vehicle.vehicleComponent.vehicleController:SetLightStrength(vehicleELightType.Default, brightness, 0);
+    if controller then
+        controller:SetLightStrength(vehicleELightType.Default, brightness, 0);
     end
 end
 
@@ -61,12 +60,9 @@ feature.onDraw = function ()
 end
 
 feature.onDisable = function()
-    ---@type VehicleObject
-    local vehicle = Game.GetPlayer():GetMountedVehicle();
-
-    if vehicle.vehicleComponent and vehicle.vehicleComponent.vehicleController then
-        vehicle.vehicleComponent.vehicleController:ResetLightStrength(vehicleELightType.Default, 0);
-    end
+    restoreVehicles(function (controller)
+        controller:ResetLightStrength(vehicleELightType.Default, 0);
+    end);
 end
 
 RegisterFeature("Vehicles", feature)

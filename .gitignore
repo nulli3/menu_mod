@@ -1,4 +1,6 @@
 build.zip
+/build/
 .vscode
 *.log
 settings.json
+native/.build/

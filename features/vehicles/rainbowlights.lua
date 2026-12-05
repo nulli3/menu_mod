@@ -1,9 +1,14 @@
 require 'features'
+require 'utils/interval'
+require 'utils/vehicle'
 
 local feature = NewFeature("rainbowlights", "Rainbow vehicle lights")
 
+feature.group = "Lights";
+
 feature.description = {
-    "Fancy!"
+    "Lights of the vehicle you are in keep changing colour, going through the whole rainbow.",
+    "They go back to normal when the feature is turned off."
 }
 
 feature.needsEnabling = true;
@@ -11,8 +16,8 @@ feature.needsEnabling = true;
 local r = 255;
 local g = 0;
 local b = 0;
-local updateTime = 0.01;
-local lastUpdateTime = 0;
+local isUpdateNeeded = NewInterval(0.01);
+local getController, restoreVehicles = NewVehicleTracker();
 
 local function getNextColor()
     if r > 0 and b == 0 then
@@ -36,24 +41,21 @@ local function getNextColor()
 end
 
 feature.onUpdate = function ()
-    if (os.clock() - lastUpdateTime) <= updateTime then
+    if not isUpdateNeeded() then
         return;
     end
 
-    lastUpdateTime = os.clock();
+    local controller = getController();
 
-    ---@type VehicleObject
-    local vehicle = Game.GetPlayer():GetMountedVehicle();
-
-    if not vehicle then
-        return;
+    if controller then
+        controller:SetLightColor(vehicleELightType.Default, getNextColor(), 0);
     end
+end
 
-    local nextColor = getNextColor();
-
-    if vehicle.vehicleComponent and vehicle.vehicleComponent.vehicleController then
-        vehicle.vehicleComponent.vehicleController:SetLightColor(vehicleELightType.Default, nextColor, 0);
-    end
+feature.onDisable = function ()
+    restoreVehicles(function (controller)
+        controller:ResetLightColor(vehicleELightType.Default, 0);
+    end);
 end
 
 RegisterFeature("Vehicles", feature)
