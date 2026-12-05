@@ -23,7 +23,7 @@ The Lua code is the mod. The other three exist only for what Lua cannot do throu
 .\build.ps1                        # pack build\ (layout of the game folder) and build.zip; needs the dll built
 python archive\build.py            # rebuild archive\menu_mod.archive from the installed game (WolvenKit CLI)
 python data\build_spawn_props.py   # rebuild data\spawn_props.lua, the prop list of the spawn menu (WolvenKit CLI)
-python native\signatures.py        # document the game code the library uses, see "After a game patch"
+python native\signatures.py        # rewrite native\signatures.md, see "After a game patch" (capstone)
 ```
 
 There are no tests and no linter, and the game cannot be started from a session: in-game testing is done by the maintainer. After `deploy.ps1`, "Reload all mods" in the CET overlay picks up Lua changes; the scripts, the native library and the archive need a game restart.
@@ -55,13 +55,13 @@ LuaJIT constraints: Lua 5.1 syntax plus LuaJIT extensions (`.luarc.json` says 5.
 ### After a game patch
 
 1. Change `GIT_TAG` to a RED4ext.SDK commit that supports the patch and rebuild.
-2. `python native\signatures.py --check native\signatures.md` looks up the signature of every `k...Hash` in the new build and tells whether each hash still leads to the same code. The document (hash, RVA, disassembly and signature of each function) is written by `python native\signatures.py` and exists only locally.
+2. `python native\signatures.py --check native\signatures.md` looks up the signature of every `k...Hash` in the new build and tells whether each hash still leads to the same code. The document (hash, RVA, disassembly and signature of each function) is written by `python native\signatures.py`: run it again and commit the result once the library works with the new build.
 3. Re-verify the hard-coded offsets of any function whose code has changed.
 4. Rebuild the generated files (`archive\build.py`, `data\build_spawn_props.py`) if the game's files changed.
 
 ## Rules of the repository
 
-- The game's own code and data are not kept in the repository. The generators read the installed game, and only their output (`archive\menu_mod.archive`, `data\spawn_props.lua`) is committed. `game_scripts\` (decompiled game scripts, a local reference for how the game's own logic works) and `native\signatures.md` may exist locally and must never be committed.
+- Game files are not kept in the repository. The generators read the installed game, and only their output is committed: `archive\menu_mod.archive`, `data\spawn_props.lua` and `native\signatures.md`. `game_scripts\` (decompiled game scripts, a local reference for how the game's own logic works) may exist locally and must never be committed.
 - The requirements are CET, redscript and RED4ext only. Do not add a dependency on another mod (Codeware, for instance, is deliberately not required).
 - When scripts and CET do not expose something, look at the native side before building an emulation or a workaround, and remove the superseded path once the replacement is confirmed in the game.
 - Menu text is terse: short labels and descriptions, no explanatory or reassuring lines.
