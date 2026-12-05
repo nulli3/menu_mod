@@ -1,7 +1,7 @@
 [size=5][b]MenuMod 2.0[/b][/size]
 A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, economy and progress hacks, time and weather controls, a gravity gun and a spawn menu.
 
-[b][color=#fcee0a]New in 2.0:[/color][/b] a redesigned menu, Aimbot, Chams and Boxes, the World tab (time, weather, wind, fog and colours), Gravity gun and Spawn menu.
+[b][color=#fcee0a]New in 2.0:[/color][/b] a redesigned menu, Aimbot, Chams and Boxes, the World tab (time, weather, wind, fog and colours), Gravity gun and Spawn menu. God Vendor restored as Item Shop.
 
 [line]
 [heading]Features[/heading]
