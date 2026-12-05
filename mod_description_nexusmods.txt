@@ -116,6 +116,7 @@ A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, econom
 [*]psiberx for GameSession library[/*]
 [*]Modding community on Discord <3[/*]
 [*]This mod is inspired by SimpleMenu.[/*]
+[*]Claude Opus + Claude Fable LLM models[/*]
 [/list]
 
 Sources are on [url=https://github.com/nulli3/menu_mod]GitHub[/url].
