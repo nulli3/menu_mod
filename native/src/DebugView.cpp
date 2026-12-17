@@ -17,13 +17,13 @@ namespace
 // environment runtime system (worldRuntimeSystemEnvironment). The game sets it from the EMMFilter startup parameter
 // and from the script native RenderingFunctionalTests::SetEMMFilter, which the shipping scripts do not declare.
 //
-// The offsets below were read from the disassembly of that native in build 3.0.88.46235 (patch 2.5): it takes
+// The offsets below were read from the disassembly of that native in build 3.0.88.65183 (patch 2.51): it takes
 // the pointer at +0x78 of the game instance, the pointer at +0xE0 of that object, and writes the mode at +0x158
 // of the result. The object found through the pointers is only written to when it has the virtual table of
 // worldRuntimeSystemEnvironment, which RED4ext's address list knows by kEnvironmentVtableHash.
 //
-// What the shipping renderer does with the mode (the function that selects the frame graph, at RVA 0x409DD4 in that
-// build, and what was seen in the game):
+// What the shipping renderer does with the mode (the function that selects the frame graph, at RVA 0x409DD4 in
+// build 3.0.88.46235 of patch 2.5, and what was seen in the game with that build):
 //  - EMM_WireframeSolid, EMM_WireframeSeethrough, EMM_Overdraw and EMM_OverdrawSeethrough select the debug frame
 //    graph: these views are drawn in full, and they are the ones the mod offers;
 //  - EMM_DebugHitProxies selects the hit proxy frame graph, whose picture comes out broken (the scene in magenta
@@ -144,7 +144,8 @@ int32_t FindEnvironment(uintptr_t* aEnvironment)
 //
 // Selects a debug view mode by the name of its EEnvManagerModifier option ("EMM_WireframeSolid"; "EMM_None" for
 // the normal picture). Returns the mode's number as read back from the environment system, or a Failure.
-void SetDebugView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void SetDebugView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+                  const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -197,7 +198,8 @@ void SetDebugView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, 
 // MenuModGetDebugView() -> Int32
 //
 // Returns the number of the selected debug view mode (0 is EMM_None), or a Failure.
-void GetDebugView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void GetDebugView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+                  const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);

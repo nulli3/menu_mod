@@ -1,7 +1,7 @@
 ---Entity files of the game which the spawn menu lists as props: what stands in the world (decoration, devices,
 ---containers of loot, things people hold), by the folders they are in. These are the names of the files and nothing
 ---of what is in them.
----The list was made from the lists of files of the archives of the game of the build 3.0.88.46235, Phantom Liberty
+---The list was made from the lists of files of the archives of the game of the build 3.0.88.65183, Phantom Liberty
 ---included ('ep1' folders): every '.ent' file of 'environment', 'gameplay\devices', 'gameplay\loot',
 ---'gameplay\items', 'items\interactive', 'items\light_crowd_items', 'prefabs' and 'static', but for the files
 ---the developers have tried things on ('test' in the name). A game without Phantom Liberty makes nothing

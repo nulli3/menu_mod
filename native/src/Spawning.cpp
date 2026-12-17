@@ -31,7 +31,10 @@ namespace
 //
 // Here an entity is spawned the way the game does it: an id is requested from the game, a stub is created from
 // a TweakDB record, and the population system is told to stream the entity in when the player is near. None of it
-// is written to a save. The systems are the ones declared in RED4ext.SDK, and are looked up by name.
+// is written to a save. The systems are the ones declared in RED4ext.SDK, and are looked up by name. The virtual
+// functions called here were checked against the systems' virtual tables in build 3.0.88.65183 (patch 2.51):
+// CreateStub at 0x1B0, DeleteStub at 0x1C8 and FindStub at 0x1D0 of the stub system, RegisterEntity at 0x1F0 and
+// RemoveEntity at 0x1F8 of the population system, GetNextTransientID at 0x1B0 of the id system.
 
 // Returns a game system, or nullptr while there is no game instance
 template<typename T>
@@ -227,7 +230,7 @@ RED4ext::ent::EntityID SpawnFromRecord(RED4ext::TweakDBID aRecord, const RED4ext
 // Returns the id of the entity; the entity itself appears a few frames later. The id is empty if nothing was
 // spawned.
 void SpawnRecord(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::ent::EntityID* aOut,
-                 int64_t a4)
+                 const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -260,7 +263,7 @@ void SpawnRecord(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, R
 // Removes an entity spawned with MenuModSpawnRecord: the entity is despawned and its stub is handed back to the game.
 //
 // Returns false if the id was not issued by the library or there is no game session.
-void Despawn(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void Despawn(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -325,7 +328,7 @@ void Despawn(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool*
 // MenuModHasStub(id: entEntityID) -> Bool
 //
 // Returns true if the game keeps a stub for the entity. A vehicle can only be entered if it does.
-void HasStub(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void HasStub(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -350,7 +353,8 @@ void HasStub(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool*
 // Call it when a save is loaded: none of them exist in the loaded game, and the systems that created their stubs
 // are gone, so the stubs cannot be handed back to anything and are deliberately not freed (a few hundred bytes
 // each).
-void ForgetSpawned(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void ForgetSpawned(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+                   const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);

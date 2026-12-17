@@ -1,19 +1,22 @@
-# MenuMod 2.0 for Cyberpunk 2077
+# MenuMod 2.1 for Cyberpunk 2077
 
-A cheat menu for Cyberpunk 2077: player, weapon, aimbot, vehicle, visual, economy and progress hacks, time and weather controls, a gravity gun and a spawn menu. Contributions are welcome.
+A cheat menu for Cyberpunk 2077: player, weapon, aimbot, vehicle, visual, economy and progress hacks, time and weather controls, teleport, a gravity gun and a spawn menu. Contributions are welcome.
+
+**New in 2.1:** the Teleport tab (coordinates, waypoint, quest objective, locations) and Melee attack speed.
 
 [Nexus Mods](https://www.nexusmods.com/cyberpunk2077/mods/11384) · [Releases](https://github.com/nulli3/menu_mod/releases)
 
 ## Features
 
 - **Player**: invulnerability, no stun, infinite stamina, oxygen, RAM and hotbar items, max cyberware capacity, NoClip/Fly, no netrunning reveal, invisible to the enemies, never wanted, wanted level
-- **Weapons**: infinite ammo / no reload, no spread/recoil, rapid fire, damage multiplier
+- **Weapons**: infinite ammo / no reload, no spread/recoil, rapid fire, melee attack speed, damage multiplier
 - **Aimbot**: aimbot (head or chest; while aiming, on a key or always), aim assist for mouse
 - **Vehicles**: infinite ammo and rockets, invulnerable vehicles, instant enter/exit, instant summon, repair, rainbow / custom lights and their brightness, garage
 - **Visuals**: Chams, Boxes (ESP with name, health, weapon and distance), Johnny UI, debug views (wireframe, overdraw)
 - **Economy**: money, item shop with every item of the game
 - **Progress**: level and street cred, attribute, perk and relic points, proficiencies
 - **World**: time, freeze time, weather, freeze weather, wind, fog, colours
+- **Teleport**: to coordinates, to the map pin, to the tracked quest objective, list of locations (interesting ones and your own)
 - **Sandbox**: gravity gun (grab, carry, turn, freeze and throw vehicles, loose objects and spawned props), spawn menu (vehicles, NPCs and props)
 
 ## Requirements
@@ -46,7 +49,7 @@ The mod has four parts:
 .\build.ps1          # packs build\, which has the layout of the game folder, and build.zip
 ```
 
-The native library is built for one game version, 3.0.88.46235 at the moment. After a game patch, change `GIT_TAG` in `native\CMakeLists.txt` to a RED4ext.SDK commit that supports the patch and rebuild.
+The native library is built for one game version, 3.0.88.65183 (patch 2.51) at the moment. After a game patch, change `GIT_TAG` in `native\CMakeLists.txt` to a RED4ext.SDK commit that supports the patch and rebuild.
 
 What depends on the game's own files is generated from the installed game:
 

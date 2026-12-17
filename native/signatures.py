@@ -55,10 +55,13 @@ DESCRIPTIONS = {
     "kGetProxyHash": "`void* (id)`: returns the physics proxy with this id. Never called: the library reads "
                      "the location of the proxy manager pointer out of its code.",
     "kTakeProxyHash": "`(manager, out, id)`: acquires a reference to a physics proxy.",
-    "kGiveProxyHash": "`(taken)`: releases a reference acquired by kTakeProxyHash.",
+    "kDropProxyHash": "`bool (taken)`: drops a reference acquired by kTakeProxyHash, and returns true if it was "
+                      "the last one. The game uses it for every reference of this kind, not only for proxies.",
+    "kFreeProxyHash": "`(proxy)`: returns the memory of a physics proxy which has been destroyed.",
     "kOpenProxyHash": "`(out, id)`: called before a body is changed; determines whether the change is applied "
                       "at once or queued until the physics step is over.",
-    "kCloseProxyHash": "`(opened)`: called after a body is changed.",
+    "kCommitProxyHash": "`(id, block)`: hands a block of queued changes over to the proxy manager, after a body "
+                        "is changed.",
     "kSetProxyStateHash": "`(id, queue, block, body, shape, what, value, value size, flags)`: changes the state "
                           "of a physics body.",
     "kSetPlacedTransformHash": "`void (ent::IPlacedComponent*, const WorldTransform&)`: sets the world transform "
@@ -124,11 +127,44 @@ class Image:
             self.sections.append(Section(name, rva, virtual_size, raw, min(raw_size, virtual_size),
                                          bool(flags & 0x20000000)))
 
-        # The exception directory lists every function which has a stack frame: where it begins and ends
+        # The exception directory lists every function which has a stack frame: where it begins and ends.
+        # A function the compiler has split has one entry per fragment, and the unwind data of every fragment
+        # but the first is chained to an earlier entry of the same function. The fragments which follow their
+        # function directly are joined to it, so a function is listed whole.
         exception_rva, exception_size = struct.unpack_from("<II", self.data, optional + 112 + 3 * 8)
         table = self.read(exception_rva, exception_size - exception_size % 12)
-        self.functions = sorted((begin, end) for begin, end, unwind in struct.iter_unpack("<III", table) if begin)
+        entries = sorted(entry for entry in struct.iter_unpack("<III", table) if entry[0])
+        unwind_of = {begin: unwind for begin, end, unwind in entries}
+        self.functions = []
+
+        for begin, end, unwind in entries:
+            if (self.functions and begin == self.functions[-1][1]
+                    and self.first_fragment(begin, unwind_of) == self.functions[-1][0]):
+                self.functions[-1] = (self.functions[-1][0], end)
+            else:
+                self.functions.append((begin, end))
+
         self.function_begins = [begin for begin, end in self.functions]
+
+    def first_fragment(self, begin, unwind_of):
+        """Where the function begins which the exception directory entry at 'begin' is a fragment of."""
+        for step in range(16):
+            # UNWIND_INFO: version and flags, the size of the prologue, the number of unwind codes, the frame
+            # register; then the unwind codes, two bytes each and an even number of them. With the flag
+            # UNW_FLAG_CHAININFO (4), the entry this one is chained to follows them.
+            info = self.read(unwind_of.get(begin, 0), 4)
+
+            if len(info) < 4 or not (info[0] >> 3) & 4:
+                break
+
+            chained = self.read(unwind_of[begin] + 4 + ((info[2] + 1) & ~1) * 2, 4)
+
+            if len(chained) < 4:
+                break
+
+            begin = struct.unpack("<I", chained)[0]
+
+        return begin
 
     def section_at(self, rva):
         for section in self.sections:

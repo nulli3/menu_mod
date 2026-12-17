@@ -118,6 +118,23 @@ function GetSettingString(key, default)
     return value;
 end
 
+---Returns table from the user settings: a list or a map, the file keeps it as an array or an object.
+---To change it, give a new table to SetSetting: a change inside of the same table is not noticed.
+---@param key string
+---@param default table Default value
+---@return table
+function GetSettingTable(key, default)
+    local value = UserSettings[key];
+
+    if value == nil then
+        return default;
+    end
+
+    AssertTypeIsValid(value, "table");
+
+    return value;
+end
+
 ---Sets setting to any value
 ---@param key string
 ---@param value any

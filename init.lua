@@ -27,6 +27,7 @@ require 'features/player/wantedlevel';
 require 'features/weapons/infiniteammo';
 require 'features/weapons/nospreadrecoil';
 require 'features/weapons/rapidfire';
+require 'features/weapons/meleespeed';
 require 'features/weapons/damagemultiplier';
 
 -- Aimbot
@@ -68,6 +69,12 @@ require 'features/world/freezeweather';
 require 'features/world/wind';
 require 'features/world/fog';
 require 'features/world/colours';
+
+-- Teleport
+require 'features/teleport/coordinates';
+require 'features/teleport/waypoint';
+require 'features/teleport/questobjective';
+require 'features/teleport/locations';
 
 -- Sandbox
 require 'features/sandbox/gravitygun';

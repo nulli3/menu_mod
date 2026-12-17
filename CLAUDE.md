@@ -49,7 +49,7 @@ LuaJIT constraints: Lua 5.1 syntax plus LuaJIT extensions (`.luarc.json` says 5.
 
 - `native/src/Main.cpp` registers global script functions named `MenuMod*`; Lua calls them as `Game.MenuModXxx(...)`. Each part (View, Vehicles, Bodies, Spawning, Placement, DebugView, World) is a `.cpp/.hpp` pair with its own `Register...Functions` and `Find...Functions`, and its header comment explains the game mechanism it relies on.
 - Game functions and virtual tables are found by RED4ext address hashes (`constexpr uint32_t k...Hash`), through `Resolve()` and `Hook()` in `Common.cpp`. An unknown hash yields 0, the part reports itself unavailable (`MenuModCan...`), and the Lua side shows that in the menu. Nothing may crash the game because a function was not found.
-- Offsets into game objects are constants read from the disassembly of one game build (3.0.88.46235). The library is built for a single game version: `GIT_TAG` in `native/CMakeLists.txt` pins the RED4ext.SDK commit for it.
+- Offsets into game objects are constants read from the disassembly of one game build (3.0.88.65183, patch 2.51). The library is built for a single game version: `GIT_TAG` in `native/CMakeLists.txt` pins the RED4ext.SDK commit for it.
 - Versions are a handshake. `kNativeVersion` (`Main.cpp`) must be raised together with `neededVersion` in `utils/mod_native.lua` whenever the Lua code needs something new from the library; the same goes for `MenuModScriptsVersion` in the `.reds` and `utils/mod_scripts.lua`.
 
 ### After a game patch

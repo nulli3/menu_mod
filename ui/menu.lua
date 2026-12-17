@@ -80,6 +80,7 @@ local sectionIcons = {
     ECONOMY = "Cash",
     PROGRESS = "TrendingUp",
     WORLD = "Earth",
+    TELEPORT = "MapMarker",
     SANDBOX = "ToyBrick"
 };
 
@@ -242,7 +243,7 @@ local function DrawHeader(width, playerIsInGame)
     ImGui.ImDrawListAddRectFilled(drawList, x, y, x + width - cut, y + height, stripColor);
     ImGui.ImDrawListAddQuadFilled(drawList, x + width - cut, y, x + width, y, x + width, y + height - cut, x + width - cut, y + height, stripColor);
 
-    ImGui.ImDrawListAddText(drawList, x + padding, textY, textColor, "MENU MOD 2.0");
+    ImGui.ImDrawListAddText(drawList, x + padding, textY, textColor, "MENU MOD 2.1");
     ImGui.ImDrawListAddText(drawList, x + width - cut - padding - statusWidth, textY, textColor, status);
 
     DrawHitArea("header", width, height);

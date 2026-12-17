@@ -1,11 +1,20 @@
-[size=5][b]MenuMod 2.0[/b][/size]
+[size=5][b]MenuMod 2.1[/b][/size]
 
-A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, economy and progress hacks, time and weather controls, a gravity gun and a spawn menu.
+[quote]Discord is now open, once again! Come talk about features and get technical support!
+[url=https://discord.gg/d45syChRQH]https://discord.gg/d45syChRQH[/url][/quote]
+
+[quote]Please remember to install the requirements above! This is the mistake most people do.
+[img]https://staticdelivery.nexusmods.com/mods/3333/images/11384/11384-1796712085-969378667.png[/img][/quote]
+
+
+
+A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, economy and progress hacks, time and weather controls, teleport, a gravity gun and a spawn menu.
+
+[b][color=#fcee0a]New in 2.1:[/color][/b] the Teleport tab (coordinates, waypoint, quest objective, locations) and Melee attack speed.
 
 [b][color=#fcee0a]New in 2.0:[/color][/b] a redesigned menu, Aimbot, Chams and Boxes, the World tab (time, weather, wind, fog and colours), Gravity gun and Spawn menu. God Vendor restored as Item Shop.
 
 [youtube]TNQIJG4SSIw[/youtube]
-
 [line]
 [heading]Features[/heading]
 
@@ -24,21 +33,19 @@ A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, econom
 [*][b]Never wanted[/b][/*]
 [*][b]Wanted level[/b]: set/clear wanted level[/*]
 [/list]
-
 [b][color=#fcee0a]Weapons[/color][/b]
 [list]
 [*][b]Infinite ammo / No reload[/b][/*]
 [*][b]No spread/recoil[/b][/*]
 [*][b]Rapid fire[/b][/*]
+[*][b]Melee attack speed[/b][/*]
 [*][b]Damage multiplier[/b][/*]
 [/list]
-
 [b][color=#fcee0a]Aimbot[/color][/b]
 [list]
 [*][b]Aimbot[/b]: head or chest, while aiming, on a key or always[/*]
 [*][b]Aim assist for mouse[/b]: the one the game keeps for gamepads[/*]
 [/list]
-
 [b][color=#fcee0a]Vehicles[/color][/b]
 [list]
 [*][b]Infinite vehicle ammo[/b][/*]
@@ -50,7 +57,6 @@ A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, econom
 [*][b]Rainbow / custom vehicle lights, lights brightness[/b][/*]
 [*][b]Garage[/b]: unlock vehicles[/*]
 [/list]
-
 [b][color=#fcee0a]Visuals[/color][/b]
 [list]
 [*][b]Chams[/b]: people glow through the walls[/*]
@@ -58,20 +64,17 @@ A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, econom
 [*][b]Johnny UI[/b][/*]
 [*][b]Debug view[/b]: wireframe and overdraw views of the engine[/*]
 [/list]
-
 [b][color=#fcee0a]Economy[/color][/b]
 [list]
 [*][b]Money[/b]: add, remove money[/*]
 [*][b]Item shop[/b]: every item of the game[/*]
 [/list]
-
 [b][color=#fcee0a]Progress[/color][/b]
 [list]
 [*][b]Level[/b]: set player level/street cred[/*]
 [*][b]Development points[/b]: set attribute, perk and relic points[/*]
 [*][b]Proficiencies[/b]: set player's proficiencies[/*]
 [/list]
-
 [b][color=#fcee0a]World[/color][/b]
 [list]
 [*][b]Time[/b]: set the time of day[/*]
@@ -82,13 +85,18 @@ A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, econom
 [*][b]Fog[/b]: density, colour and distances[/*]
 [*][b]Colours[/b]: saturation, contrast and brightness[/*]
 [/list]
-
+[b][color=#fcee0a]Teleport[/color][/b]
+[list]
+[*][b]Coordinates[/b]: see where you are, go to any coordinates[/*]
+[*][b]Waypoint[/b]: go to the pin you put on the map[/*]
+[*][b]Quest objective[/b]: go to the tracked objective, a little way off it[/*]
+[*][b]Locations[/b]: interesting locations and the ones you save[/*]
+[/list]
 [b][color=#fcee0a]Sandbox[/color][/b]
 [list]
 [*][b]Gravity gun[/b]: with a gun in hand, grab, carry, turn, freeze and throw vehicles, loose objects and spawned props[/*]
 [*][b]Spawn menu[/b]: its own screen on a key, with vehicles, NPCs and props in a tree and a search; click one to spawn it where you look[/*]
 [/list]
-
 [line]
 [heading]Requirements[/heading]
 [list]
@@ -96,19 +104,16 @@ A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, econom
 [*][url=https://www.nexusmods.com/cyberpunk2077/mods/1511]redscript[/url][/*]
 [*][url=https://www.nexusmods.com/cyberpunk2077/mods/2380]RED4ext[/url][/*]
 [/list]
-
 [heading]Installation[/heading]
 [list=1]
 [*]Install the requirements ([url=https://wiki.redmodding.org/cyber-engine-tweaks/getting-started/installing]installation instructions for Cyber Engine Tweaks[/url]).[/*]
 [*]Download the archive and extract it to the Cyberpunk 2077 folder.[/*]
 [/list]
-
 [heading]Usage[/heading]
 [list]
 [*]The menu opens together with the Cyber Engine Tweaks overlay.[/*]
 [*]Every switch of the menu and the Spawn menu can be put on a key in the Bindings tab of Cyber Engine Tweaks.[/*]
 [/list]
-
 [line]
 [heading]Special thanks[/heading]
 [list]
@@ -118,5 +123,4 @@ A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, econom
 [*]This mod is inspired by SimpleMenu.[/*]
 [*]Claude Opus + Claude Fable LLM models[/*]
 [/list]
-
 Sources are on [url=https://github.com/nulli3/menu_mod]GitHub[/url].

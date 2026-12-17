@@ -16,7 +16,7 @@ namespace
 {
 // void (ent::IPlacedComponent*, const WorldTransform&): sets the world transform of a placed component. Every
 // entity has one such component that the rest of it is attached to (ent::Entity::transformComponent). Read from
-// the disassembly of build 3.0.88.46235 (patch 2.5): the function compares the new transform with the one
+// the disassembly of build 3.0.88.65183 (patch 2.51): the function compares the new transform with the one
 // the component has, stores it and notifies whatever is attached to the component. The physics is not involved:
 // a body it simulates carries on from wherever that body is, so this is only for entities the physics does not move.
 constexpr uint32_t kSetPlacedTransformHash = 1828854026u;
@@ -45,7 +45,8 @@ bool IsEntity(RED4ext::IScriptable* aObject)
 //
 // Returns false if the game function it relies on was not found, the object is not an entity or has no transform
 // component, or a value is not finite or out of range.
-void SetEntityTransform(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void SetEntityTransform(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                        const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -107,7 +108,8 @@ void SetEntityTransform(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aF
 // MenuModCanPlaceEntities() -> Bool
 //
 // Returns true if entities can be placed, i.e. the game function it relies on was found.
-void CanPlaceEntities(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void CanPlaceEntities(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                      const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);

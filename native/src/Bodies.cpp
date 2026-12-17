@@ -28,23 +28,29 @@ namespace
 // function, whatever the proxy type, and reads it through a virtual that every proxy type implements. The library
 // does the same, on the script thread, which is where the game does it too.
 //
-// The functions below were found in the disassembly of build 3.0.88.46235 (patch 2.5). None of them has a name
+// The functions below were found in the disassembly of build 3.0.88.65183 (patch 2.51). None of them has a name
 // in the address list:
 //  - kIsProxyThereHash: bool (manager, id), tells whether the proxy manager has a proxy with this id;
 //  - kGetProxyHash: void* (id), returns the proxy with this id. The library never calls it: it only reads
 //    the location of the proxy manager pointer out of its code;
-//  - kTakeProxyHash, kGiveProxyHash: (manager, out, id) and (taken), acquire a reference to a proxy, so the game
-//    cannot destroy it in the meantime, and release it again;
-//  - kOpenProxyHash, kCloseProxyHash: (out, id) and (opened), called by the game before and after it changes
-//    a body. The first one determines whether the change is applied at once or queued until the physics step
-//    is over;
+//  - kTakeProxyHash: (manager, out, id), acquires a reference to a proxy, so the game cannot destroy it in
+//    the meantime;
+//  - kDropProxyHash: bool (taken), drops that reference and returns true if it was the last one. The game's code
+//    then destroys the proxy through its first virtual and returns its memory with kFreeProxyHash: (proxy).
+//    This sequence is inlined wherever the game gives a proxy back; GiveProxy below repeats it;
+//  - kOpenProxyHash: (out, id), called by the game before it changes a body. It determines whether the change
+//    is applied at once or queued until the physics step is over;
+//  - kCommitProxyHash: (id, block), hands a block of queued changes over to the proxy manager. The game's code
+//    calls it after it has changed a body, if kOpenProxyHash has returned such a block; CloseProxy below
+//    repeats that;
 //  - kSetProxyStateHash: (id, queue, block, body, shape, what, value, value size, flags), changes a body's state.
 constexpr uint32_t kIsProxyThereHash = 3901166127u;
 constexpr uint32_t kGetProxyHash = 1570510966u;
 constexpr uint32_t kTakeProxyHash = 4224462602u;
-constexpr uint32_t kGiveProxyHash = 919150295u;
+constexpr uint32_t kDropProxyHash = 2816742918u;
+constexpr uint32_t kFreeProxyHash = 2704938429u;
 constexpr uint32_t kOpenProxyHash = 1210388152u;
-constexpr uint32_t kCloseProxyHash = 200045u;
+constexpr uint32_t kCommitProxyHash = 1157372833u;
 constexpr uint32_t kSetProxyStateHash = 1403400784u;
 
 // Offsets, read from the same functions:
@@ -102,20 +108,25 @@ struct OpenedProxy
 
 using IsProxyThere_t = bool (*)(void* aProxies, uint32_t aId);
 using TakeProxy_t = void* (*)(void* aProxies, TakenProxy* aOut, uint32_t aId);
-using GiveProxy_t = void (*)(TakenProxy* aTaken);
+using DropProxy_t = bool (*)(TakenProxy* aTaken);
+using FreeProxy_t = void (*)(void* aProxy);
 using OpenProxy_t = OpenedProxy* (*)(OpenedProxy* aOut, uint32_t aId);
-using CloseProxy_t = void (*)(OpenedProxy* aOpened);
+using CommitProxy_t = void (*)(uint32_t aId, void* aBlock);
 using SetProxyState_t = void (*)(uint32_t aId, void* aQueue, void* aBlock, uint32_t aBody, int32_t aShape,
                                  uint32_t aWhat, const void* aValue, uint32_t aSize, uint8_t aFlags);
 using GetProxyState_t = bool (*)(void* aProxy, uint32_t aBody, int32_t aShape, uint32_t aWhat, void* aOut,
                                  uint32_t aSize);
 
+// The first virtual of a proxy: its destructor. With 0 for the flags it leaves the memory alone.
+using DestroyProxy_t = void* (*)(void* aProxy, uint32_t aFlags);
+
 void** g_physicsProxies = nullptr;
 IsProxyThere_t g_isProxyThere = nullptr;
 TakeProxy_t g_takeProxy = nullptr;
-GiveProxy_t g_giveProxy = nullptr;
+DropProxy_t g_dropProxy = nullptr;
+FreeProxy_t g_freeProxy = nullptr;
 OpenProxy_t g_openProxy = nullptr;
-CloseProxy_t g_closeProxy = nullptr;
+CommitProxy_t g_commitProxy = nullptr;
 SetProxyState_t g_setProxyState = nullptr;
 
 // True if everything above was found, i.e. props can be moved
@@ -143,6 +154,38 @@ void** FindPhysicsProxies(uintptr_t aGetProxy)
     std::memcpy(&distance, code + 3, sizeof(int32_t));
 
     return reinterpret_cast<void**>(const_cast<uint8_t*>(code) + 7 + distance);
+}
+
+// Gives back a proxy acquired with kTakeProxyHash, the way the game's code does it: the reference is dropped, and
+// if it was the last one, the proxy is destroyed and its memory returned
+void GiveProxy(TakenProxy* aTaken)
+{
+    if (!g_dropProxy(aTaken) || !aTaken->proxy)
+    {
+        return;
+    }
+
+    void* const proxy = aTaken->proxy;
+    const auto destroy = reinterpret_cast<DestroyProxy_t>((*reinterpret_cast<void***>(proxy))[0]);
+
+    destroy(proxy, 0);
+    g_freeProxy(proxy);
+}
+
+// Ends a change of a body started with kOpenProxyHash, the way the game's code does it: a block of queued changes,
+// which begins with the proxy id, is handed over to the proxy manager
+void CloseProxy(OpenedProxy* aOpened)
+{
+    if (!aOpened->block)
+    {
+        return;
+    }
+
+    uint32_t id = 0;
+
+    std::memcpy(&id, aOpened->block, sizeof(uint32_t));
+    g_commitProxy(id, aOpened->block);
+    aOpened->block = nullptr;
 }
 
 // Identifies a physics body: the id of its proxy and the index of the body within that proxy
@@ -356,7 +399,7 @@ Body ReadBody(const RED4ext::physics::TraceResult& aTrace, bool aIsBoxAsked = fa
         }
     }
 
-    g_giveProxy(&taken);
+    GiveProxy(&taken);
 
     return body;
 }
@@ -409,7 +452,7 @@ void SetBodyState(const RED4ext::physics::TraceResult& aTrace, uint32_t aWhat, c
 
     g_openProxy(&opened, aTrace.proxyID);
     g_setProxyState(opened.id, opened.queue, opened.block, aTrace.actorIndex, 0, aWhat, aValue, aSize, 0);
-    g_closeProxy(&opened);
+    CloseProxy(&opened);
 }
 
 // Sets one of a body's velocities
@@ -433,7 +476,8 @@ void SetBodyKinematic(const RED4ext::physics::TraceResult& aTrace, bool aIsKinem
 // SpatialQueriesSystem.SyncRaycastByCollisionGroup), with its mass in kilograms in W. W is 0 if the prop cannot be
 // carried: the physics does not simulate the body, the object no longer exists, it is a person, or props cannot
 // be moved at all (see MenuModCanMoveBodies).
-void GetBodyPlace(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::Vector4* aOut, int64_t a4)
+void GetBodyPlace(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::Vector4* aOut,
+                  const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -458,7 +502,8 @@ void GetBodyPlace(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, 
 //
 // Returns the current rotation of the prop a script raycast has hit. All four components are 0 if the prop cannot
 // be carried (see MenuModGetBodyPlace) or the game does not report a rotation.
-void GetBodyTurn(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::Quaternion* aOut, int64_t a4)
+void GetBodyTurn(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::Quaternion* aOut,
+                 const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -485,7 +530,8 @@ void GetBodyTurn(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, R
 // Returns the current world-space axis-aligned bounding box of the prop a script raycast has hit: its min corner
 // and its max corner. W of both corners is 1 if the box is known, and 0 if the prop cannot be carried
 // (see MenuModGetBodyPlace) or the game does not report a box.
-void GetBodyBox(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::Box* aOut, int64_t a4)
+void GetBodyBox(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::Box* aOut,
+                const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -517,7 +563,8 @@ void GetBodyBox(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RE
 // or once to throw it. This also releases a prop frozen with MenuModFreezeBody.
 //
 // Returns false if the prop cannot be carried (see MenuModGetBodyPlace) or a value is not finite.
-void SetBodyVelocity(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void SetBodyVelocity(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                     const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -574,7 +621,8 @@ void SetBodyVelocity(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFram
 // is no longer frozen.
 //
 // Returns false if the prop cannot be carried (see MenuModGetBodyPlace).
-void FreezeBody(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void FreezeBody(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -617,7 +665,8 @@ void FreezeBody(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bo
 // MenuModCanMoveBodies() -> Bool
 //
 // Returns true if props can be moved, i.e. all the game functions it relies on were found.
-void CanMoveBodies(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void CanMoveBodies(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                   const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -644,14 +693,15 @@ bool FindBodyFunctions(RED4ext::v1::PluginHandle aHandle, const RED4ext::v1::Sdk
 
     g_isProxyThere = reinterpret_cast<IsProxyThere_t>(Resolve(aHandle, aSdk, kIsProxyThereHash));
     g_takeProxy = reinterpret_cast<TakeProxy_t>(Resolve(aHandle, aSdk, kTakeProxyHash));
-    g_giveProxy = reinterpret_cast<GiveProxy_t>(Resolve(aHandle, aSdk, kGiveProxyHash));
+    g_dropProxy = reinterpret_cast<DropProxy_t>(Resolve(aHandle, aSdk, kDropProxyHash));
+    g_freeProxy = reinterpret_cast<FreeProxy_t>(Resolve(aHandle, aSdk, kFreeProxyHash));
     g_openProxy = reinterpret_cast<OpenProxy_t>(Resolve(aHandle, aSdk, kOpenProxyHash));
-    g_closeProxy = reinterpret_cast<CloseProxy_t>(Resolve(aHandle, aSdk, kCloseProxyHash));
+    g_commitProxy = reinterpret_cast<CommitProxy_t>(Resolve(aHandle, aSdk, kCommitProxyHash));
     g_setProxyState = reinterpret_cast<SetProxyState_t>(Resolve(aHandle, aSdk, kSetProxyStateHash));
 
     // Querying and moving a prop takes every one of them, so it is all or nothing
-    g_canMoveBodies = g_physicsProxies && g_isProxyThere && g_takeProxy && g_giveProxy && g_openProxy &&
-                      g_closeProxy && g_setProxyState;
+    g_canMoveBodies = g_physicsProxies && g_isProxyThere && g_takeProxy && g_dropProxy && g_freeProxy &&
+                      g_openProxy && g_commitProxy && g_setProxyState;
 
     return g_canMoveBodies;
 }

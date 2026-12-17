@@ -13,7 +13,7 @@ namespace MenuMod
 {
 namespace
 {
-// Everything below was read from the disassembly of build 3.0.88.46235 (patch 2.5).
+// Everything below was read from the disassembly of build 3.0.88.65183 (patch 2.51).
 //
 // Weather. The engine's weather system cycles through the weather states of the environment definition
 // (worldEnvironmentDefinition.weatherStates): a state lasts a random time between its minDuration and maxDuration,
@@ -25,10 +25,11 @@ namespace
 //  - +0x90: the index of the cycle's state in weatherStates.
 //
 // The shipping scripts only declare the rain queries of WeatherSystem: there is no script native that sets a
-// weather. Quests set it through the node questPlayEnv_SetWeather, whose handler (RVA 0x97D178) calls
+// weather. Quests set it through the node questPlayEnv_SetWeather, whose handler (the function's only caller) calls
 // kSetWeatherHash: bool SetWeather(system, CName state, CName source, float blendTime, uint32_t priority). It finds
-// the state by name and starts a transition to it. blendTime is in seconds, and a negative one takes the duration
-// from the transition table. The priority is the one of the state's environment layer: the cycle itself uses 0.
+// the state by name and starts a transition to it, and returns false without doing anything for the state which
+// is set already. blendTime is in seconds, and a negative one takes the duration from the transition table.
+// The priority is the one of the state's environment layer: the cycle itself uses 0.
 //
 // The cycle is run by kWeatherTickHash, void Tick(system, float timeOfDayInHours), which the time system calls on
 // every frame. When the byte at +0x8C of the weather system is 0, the tick leaves the cycle alone and only passes
@@ -626,7 +627,8 @@ int32_t FindTimeSystem(uintptr_t* aTimeSystem)
 // MenuModGetWeatherCount() -> Int32
 //
 // Returns the number of weather states in the environment definition of the loaded world, or a Failure.
-void GetWeatherCount(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void GetWeatherCount(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+                     const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -653,7 +655,8 @@ void GetWeatherCount(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFram
 // Returns the name of the weather state with the given index in the environment definition ("24h_weather_rain"),
 // from 0 to MenuModGetWeatherCount() - 1. Returns None if there is no such state, or if the state cannot be set
 // by name (the engine does not find a state that has no environment parameters).
-void GetWeatherName(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::CName* aOut, int64_t a4)
+void GetWeatherName(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::CName* aOut,
+                    const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -683,7 +686,8 @@ void GetWeatherName(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame
 //
 // Returns the index of the weather state shown now (the one a transition is going to, if one is in progress),
 // or a Failure.
-void GetWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void GetWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+                const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -715,7 +719,8 @@ void GetWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, in
 // Starts a transition to the weather state with the given name, the way a quest does it. blendTime is the length
 // of the transition in seconds: 0 changes the weather at once, a negative one takes the length from the engine's
 // transition table. The weather cycle goes on from the new state. Returns the state's index, or a Failure.
-void SetWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void SetWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+                const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -788,7 +793,8 @@ void SetWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, in
 // Stops or resumes the weather cycle: while it is stopped, the weather stays as it is (and a weather set with
 // MenuModSetWeather stays until another one is set). The setting belongs to the library, not to the game: it is not
 // stored in saves and lasts until the game is closed. Returns true if the weather is frozen now.
-void SetWeatherFrozen(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void SetWeatherFrozen(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                      const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -818,7 +824,8 @@ void SetWeatherFrozen(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFra
 // Stops or resumes the game clock (the time of day). The game itself keeps running, and the time can still be
 // set. The setting belongs to the library, not to the game: it is not stored in saves and lasts until the game is
 // closed. Returns 1 if the clock is frozen now, 0 if it is not, or a Failure (the clock is not frozen then).
-void SetClockFrozen(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void SetClockFrozen(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+                    const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -904,7 +911,8 @@ int32_t SwitchOverride(std::atomic<bool>& aIsOn, bool aIsWanted, const char* aNa
 // the wind vector the weather system reports is this direction multiplied by the strength. The setting belongs to
 // the library, not to the game: it is not stored in saves and lasts until the game is closed. Returns 1 if the wind
 // is overridden now, 0 if it is not, or a Failure (it is not overridden then).
-void SetWind(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void SetWind(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+             const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -946,7 +954,7 @@ void SetWind(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32
 // one keeps the weather's value. The setting belongs to the library, not to the game: it is not stored in saves and
 // lasts until the game is closed. Returns 1 if the fog is overridden now, 0 if it is not, or a Failure (it is not
 // overridden then).
-void SetFog(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void SetFog(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -1007,7 +1015,8 @@ void SetFog(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_
 // of the same name is multiplied by: those are 1 unless the weather or an area sets them. The setting belongs to
 // the library, not to the game: it is not stored in saves and lasts until the game is closed. Returns 1 if
 // the colour grading is overridden now, 0 if it is not, or a Failure (it is not overridden then).
-void SetColorGrading(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void SetColorGrading(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+                     const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -1044,7 +1053,8 @@ void SetColorGrading(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFram
 // Returns how many times an environment override has been applied since the game started (the count wraps
 // around). It grows on every frame while an override is on and the world is drawn, which tells that the detour
 // runs.
-void GetEnvironmentPatchCount(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void GetEnvironmentPatchCount(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+                              const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -1061,7 +1071,8 @@ void GetEnvironmentPatchCount(RED4ext::IScriptable* aContext, RED4ext::CStackFra
 //
 // Returns true if the wind, the fog and the colour grading can be overridden in this game build, i.e.
 // the environment fill was hooked.
-void CanOverrideEnvironment(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void CanOverrideEnvironment(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                            const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -1077,7 +1088,8 @@ void CanOverrideEnvironment(RED4ext::IScriptable* aContext, RED4ext::CStackFrame
 // MenuModCanSetWeather() -> Bool
 //
 // Returns true if the weather can be listed and set in this game build.
-void CanSetWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void CanSetWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                   const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -1093,7 +1105,8 @@ void CanSetWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame,
 // MenuModCanFreezeWeather() -> Bool
 //
 // Returns true if the weather cycle can be frozen in this game build, i.e. the weather tick was hooked.
-void CanFreezeWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void CanFreezeWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                      const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -1109,7 +1122,8 @@ void CanFreezeWeather(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFra
 // MenuModCanFreezeClock() -> Bool
 //
 // Returns true if the game clock can be frozen in this game build, i.e. the time system's update was hooked.
-void CanFreezeClock(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void CanFreezeClock(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                    const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);

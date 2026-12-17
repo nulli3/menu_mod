@@ -1,5 +1,7 @@
-MENUMOD - 2.0
-A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, economy and progress hacks, time and weather controls, a gravity gun and a spawn menu.
+MENUMOD - 2.1
+A cheat menu with many features. Player, weapon, aimbot, vehicle, visual, economy and progress hacks, time and weather controls, teleport, a gravity gun and a spawn menu.
+
+New in 2.1: the Teleport tab (coordinates, waypoint, quest objective, locations) and Melee attack speed.
 
 :: REQUIREMENTS ::
 • Cyber Engine Tweaks
@@ -26,6 +28,7 @@ Weapons
 • Infinite ammo / No reload
 • No spread/recoil
 • Rapid fire
+• Melee attack speed
 • Damage multiplier
 
 Aimbot
@@ -65,6 +68,12 @@ World
 • Wind (Strength and direction)
 • Fog (Density, colour and distances)
 • Colours (Saturation, contrast and brightness)
+
+Teleport
+• Coordinates (See where you are, go to any coordinates)
+• Waypoint (Go to the pin you put on the map)
+• Quest objective (Go to the tracked objective, a little way off it)
+• Locations (Interesting locations and the ones you save)
 
 Sandbox
 • Gravity gun (With a gun in hand: grab, carry, turn, freeze and throw vehicles, loose objects and spawned props)

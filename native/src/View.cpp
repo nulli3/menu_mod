@@ -26,7 +26,7 @@ constexpr uint32_t kRotateCameraHash = 2531201123u;
 // It has no name in the address list; it was found as the caller of Rotate.
 constexpr uint32_t kUpdateLookHash = 4250476093u;
 
-// Offsets into game objects, read from the disassembly of UpdateLook in build 3.0.88.46235 (patch 2.5):
+// Offsets into game objects, read from the disassembly of UpdateLook in build 3.0.88.65183 (patch 2.51):
 //  - kCameraAnimFeature: in the camera component, the pointer to its anim::AnimFeature_FPPCamera;
 //  - kLookBodyProvider: in the object UpdateLook runs on, the pointer to the provider of the player's body movement
 //    input. The provider's first virtual returns a holder, the holder points to the input block (kBodyInputBlock),
@@ -273,7 +273,7 @@ bool IsTurn(float aValue)
 // component (GetFPPCameraComponent). A turn that is still pending is replaced by the new one.
 //
 // Returns false if the view cannot be turned (see MenuModCanTurnView) or an angle is not an acceptable turn.
-void TurnView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void TurnView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -318,7 +318,8 @@ void TurnView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool
 // call (see kHoldLifetime).
 //
 // If the view cannot be turned (see MenuModCanTurnView), nothing is held and the result is all zeros.
-void HoldView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::Vector4* aOut, int64_t a4)
+void HoldView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::Vector4* aOut,
+              const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -362,7 +363,8 @@ void HoldView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4
 // MenuModCanTurnView() -> Bool
 //
 // Returns true if the view can be turned, i.e. both game functions it relies on were found and hooked.
-void CanTurnView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void CanTurnView(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                 const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);

@@ -22,14 +22,16 @@ constexpr uint32_t kEnableVehiclePhysicsHash = 2793083181u;
 // the crowd system (game::ICommunitySystem) and does not follow a velocity it is given, even after
 // ForceEnablePhysics. This function makes that system release the vehicle and hands it over to the physics.
 // The game calls it for a vehicle that is about to be driven anywhere other than along a lane. It has no name
-// in the address list; it was found in build 3.0.88.46235 (patch 2.5), where the vehicle driving tasks call it.
+// in the address list; it was found in build 3.0.88.46235 (patch 2.5), where the vehicle driving tasks call it,
+// and is unchanged in build 3.0.88.65183 (patch 2.51).
 constexpr uint32_t kLeaveTrafficHash = 2725384453u;
 
 // void (vehicle::BaseObject*, why, isMoved): sets or clears one reason for the physics not to simulate a vehicle.
 // Each bit of 'why' is one such reason (parked, asleep, driven by traffic and so on); isMoved = true clears
 // the bit, false sets it. The vehicle is simulated only while no bit is set, and ForceEnablePhysics calls this
 // function for every bit there is. It has no name in the address list; it was found in build 3.0.88.46235
-// (patch 2.5), where the script method VehicleObject.PhysicsWakeUp is this function called with the 'asleep' bit.
+// (patch 2.5), where the script method VehicleObject.PhysicsWakeUp is this function called with the 'asleep' bit,
+// and works the same way in build 3.0.88.65183 (patch 2.51).
 constexpr uint32_t kToggleVehiclePhysicsHash = 2592348558u;
 
 // The 'held by a quest or a scene' bit. Only a quest clears it again, and a vehicle with this bit set is not moved
@@ -38,8 +40,8 @@ constexpr uint32_t kToggleVehiclePhysicsHash = 2592348558u;
 constexpr uint32_t kVehicleKeptByQuest = 0x80;
 
 // Offsets into a vehicle (vehicle::BaseObject) and into its physics rigid body, read from the disassembly of build
-// 3.0.88.46235 (patch 2.5): from the function above, and from the one that advances the body on every physics step
-// (it adds accumulated impulses to the velocity and stops a body that is faster than 100 m/s).
+// 3.0.88.65183 (patch 2.51): from the function above, and from the one that advances the body on every physics
+// step (it adds accumulated impulses to the velocity and stops a body that is faster than 100 m/s).
 //  - vehicle: the pointer through which the traffic function reaches the game's systems (kVehicleGame), the bit
 //    mask of reasons it is not simulated (kVehiclePhysicsState, zero while it is simulated), its physics object
 //    (kVehiclePhysics), which holds the timer that puts it to sleep (kPhysicsSleepTimer), and its rigid body
@@ -186,7 +188,8 @@ bool MoveVehicle(RED4ext::IScriptable* aVehicle, const RED4ext::Vector4& aLinear
 //
 // Returns false if vehicles cannot be moved (see MenuModCanMoveVehicles), the object is not a vehicle,
 // or a value is not finite.
-void SetVehicleVelocity(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void SetVehicleVelocity(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                        const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -250,7 +253,8 @@ bool FreezeVehicle(RED4ext::IScriptable* aVehicle)
 // Freezes a vehicle in place (see FreezeVehicle) until it is given a velocity with MenuModSetVehicleVelocity.
 //
 // Returns false if the game function it relies on was not found or the object is not a vehicle.
-void FreezeVehicleNative(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void FreezeVehicleNative(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                         const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -275,7 +279,8 @@ void FreezeVehicleNative(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* a
 // once for a traffic vehicle before setting its velocity, not every frame.
 //
 // Returns false if the game function it relies on was not found or the object is not a vehicle.
-void LeaveTraffic(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void LeaveTraffic(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                  const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -309,7 +314,8 @@ void LeaveTraffic(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, 
 // MenuModCanMoveVehicles() -> Bool
 //
 // Returns true if vehicles can be moved, i.e. the game function it relies on was found.
-void CanMoveVehicles(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void CanMoveVehicles(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                     const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
